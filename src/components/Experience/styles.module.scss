@@ -70,11 +70,6 @@
   transition: color 0.3s ease;
 }
 
-.itemIndex {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  color: var(--ink-faint);
-}
 
 .main {
   min-width: 0;
@@ -174,10 +169,6 @@
   .item {
     grid-template-columns: 1fr;
     gap: 1.25rem;
-  }
-
-  .itemIndex {
-    display: none;
   }
 }
 

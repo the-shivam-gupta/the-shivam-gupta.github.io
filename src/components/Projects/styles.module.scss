@@ -225,34 +225,131 @@
 }
 
 @media (max-width: 767px) {
-  .projectHead {
-    gap: 1.25rem;
+  // ---- Mobile: each project is a poster card ----
+
+  // Cards slide in from the sides - never let that widen the page.
+  .projects {
+    overflow-x: clip;
   }
 
-  .headLeft {
-    width: 3rem;
-  }
-
-  .number {
-    font-size: 2.75rem;
-  }
+  // Image on top (full-bleed in the card), content below, with a clear
+  // accent "View" action. Pure CSS re-ordering of the desktop markup.
 
   .title {
     font-size: clamp(2.25rem, 10.5vw, 3.25rem);
     overflow-wrap: anywhere;
   }
 
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .project {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    background: var(--bg-4);
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset,
+      0 22px 44px -30px rgba(31, 30, 26, 0.4);
+  }
+
+  .project:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  // Image first.
+  .mediaLink {
+    order: -1;
+    position: relative;
+  }
+
+  .mediaWrap {
+    aspect-ratio: 4 / 3 !important;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .aspectLabel {
+    display: none;
+  }
+
+  // Accent "View" pill on the image.
+  .viewLabel {
+    top: auto;
+    right: 0.9rem;
+    bottom: 0.9rem;
+    padding: 0.6rem 0.95rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 8px 20px -10px rgba(255, 77, 46, 0.8);
+  }
+
+  .projectHead {
+    gap: 0;
+    margin-bottom: 0;
+    padding: 1.4rem 1.35rem 0;
+  }
+
+  .headLeft {
+    display: none;
+  }
+
+  .title {
+    font-size: clamp(1.9rem, 9vw, 2.5rem);
+    line-height: 0.95;
+  }
+
+  // Meta as one quiet line: "Category · Year".
   .headMeta {
-    gap: 1.5rem;
+    margin-top: 0.85rem;
+    gap: 0;
+  }
+
+  .metaKey {
+    display: none;
+  }
+
+  .metaValue {
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-soft);
+  }
+
+  .metaItem + .metaItem .metaValue::before {
+    content: "\00B7";
+    margin-inline: 0.6rem;
+    color: var(--accent);
   }
 
   .foot {
+    margin-top: 0;
+    padding: 1rem 1.35rem 1.5rem;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.5rem;
+    gap: 1.25rem;
+  }
+
+  .description {
+    font-size: 0.95rem;
+    line-height: 1.6;
   }
 
   .tech {
     justify-content: flex-start;
+    gap: 0.45rem;
+  }
+
+  .techItem {
+    border-radius: 999px;
+    border-color: var(--line-strong);
+    padding: 0.4rem 0.75rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
   }
 }

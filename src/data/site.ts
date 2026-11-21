@@ -5,6 +5,15 @@ export const site = {
   location: "Mumbai, India",
   email: "theshivamgupta.dev@gmail.com",
   phone: "+91-9326257600",
+  // "Let's talk" CTA - books a quick call.
+  bookingUrl: "https://cal.com/shivam-gupta-flgnwg/quick-talk",
+  // Mirrors the Cal.com "Quick Talk" event settings - update both together.
+  booking: {
+    calLink: "shivam-gupta-flgnwg/quick-talk",
+    eventTypeId: 8015359,
+    duration: "15 min",
+    type: "Video call - Cal Video",
+  },
   tagline:
     "Full Stack Developer building accessible, animated web experiences with Next.js, React and Strapi.",
 

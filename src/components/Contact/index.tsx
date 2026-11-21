@@ -1,5 +1,7 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { cx } from "@/lib/utils";
 import { site } from "@/data/site";
+import { BookingButton } from "./BookingButton";
 import styles from "./styles.module.scss";
 
 const socialIcons: Record<(typeof site.socials)[number]["icon"], string> = {
@@ -22,11 +24,9 @@ export function Contact() {
           </span>
         </h2>
 
-        <a
-          href={`mailto:${site.email}`}
+        <BookingButton
           className={styles.cta}
-          data-magnetic
-          aria-label={`Email ${site.name}`}
+          ariaLabel={`Book a quick call with ${site.name}`}
         >
           <span className={styles.ctaText}>LET&apos;S TALK.</span>
           <ArrowUpRight
@@ -35,21 +35,26 @@ export function Contact() {
             strokeWidth={1.25}
             aria-hidden="true"
           />
-        </a>
+        </BookingButton>
       </div>
 
       <div className={styles.foot}>
         <div className={styles.footLeft}>
-          <a href={`mailto:${site.email}`} className={styles.email}>
+          <a href={`mailto:${site.email}`} className={cx(styles.email, styles.contactLine)}>
+            <Mail className={styles.contactIcon} size={16} strokeWidth={1.25} aria-hidden="true" />
             {site.email}
           </a>
           <a
             href={`tel:${site.phone.replace(/[^+\d]/g, "")}`}
-            className={styles.email}
+            className={cx(styles.email, styles.contactLine)}
           >
+            <Phone className={styles.contactIcon} size={16} strokeWidth={1.25} aria-hidden="true" />
             {site.phone}
           </a>
-          <p className={styles.location}>{site.location}</p>
+          <p className={cx(styles.location, styles.contactLine)}>
+            <MapPin className={styles.contactIcon} size={16} strokeWidth={1.25} aria-hidden="true" />
+            {site.location}
+          </p>
         </div>
 
         <ul className={styles.socials}>

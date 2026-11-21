@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap } from "@/animations/register";
+import { gsap, ScrollTrigger } from "@/animations/register";
 import { prefersReducedMotion } from "@/animations/reducedMotion";
 import { timeline } from "@/data/timeline";
 import { formatNumber } from "@/lib/utils";
@@ -46,6 +46,47 @@ export function Timeline() {
     return () => ctx.revert();
   }, []);
 
+  // Mobile only: each milestone "arrives" as it scrolls into the reading
+  // zone - its rail node fills, its year lights up and its text comes up
+  // from a dimmed state. Classes (not inline styles) so they never clash
+  // with the global data-reveal fade on the <li>.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || prefersReducedMotion()) return;
+
+    const mm = gsap.matchMedia();
+    mm.add("(max-width: 767px)", () => {
+      const list = root.querySelector<HTMLElement>(`.${styles.list}`);
+      if (!list) return;
+      const items = Array.from(list.querySelectorAll<HTMLElement>(`.${styles.item}`));
+
+      list.classList.add(styles.listLive);
+      const triggers = items.map((item) =>
+        ScrollTrigger.create({
+          trigger: item,
+          start: "top 62%",
+          end: "bottom 62%",
+          toggleClass: { targets: item, className: styles.itemCurrent },
+          onEnter: () => item.classList.add(styles.itemReached),
+          onLeaveBack: () => item.classList.remove(styles.itemReached),
+          onRefresh: (self) => {
+            item.classList.toggle(styles.itemReached, self.progress > 0);
+          },
+        }),
+      );
+
+      return () => {
+        triggers.forEach((t) => t.kill());
+        list.classList.remove(styles.listLive);
+        items.forEach((item) =>
+          item.classList.remove(styles.itemReached, styles.itemCurrent),
+        );
+      };
+    });
+
+    return () => mm.revert();
+  }, []);
+
   return (
     <section ref={rootRef} id="about" className={styles.timeline}>
       <div className={styles.grid}>
@@ -78,16 +119,13 @@ export function Timeline() {
           </div>
 
           <ol className={styles.list}>
-            {timeline.map((item, i) => (
+            {timeline.map((item) => (
               <li key={item.year} className={styles.item} data-reveal>
                 <span className={styles.year}>{item.year}</span>
                 <div className={styles.body}>
                   <h3 className={styles.itemTitle}>{item.title}</h3>
                   <p className={styles.itemText}>{item.description}</p>
                 </div>
-                <span className={styles.itemIndex}>
-                  {formatNumber(i + 1)}
-                </span>
               </li>
             ))}
           </ol>

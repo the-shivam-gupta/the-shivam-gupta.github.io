@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/animations/register";
 import { prefersReducedMotion } from "@/animations/reducedMotion";
-import { useLoader } from "@/lib/loader-context";
+import { LOADER_STORAGE_KEY, useLoader } from "@/lib/loader-context";
 import { site } from "@/data/site";
 import { formatNumber } from "@/lib/utils";
 import styles from "./styles.module.scss";
@@ -21,6 +21,14 @@ export function Preloader() {
     if (!root || ready) return;
 
     const reduced = prefersReducedMotion();
+    // Repeat visit in this session: same 00 -> 100 count, just quicker.
+    let repeat = false;
+    try {
+      repeat = sessionStorage.getItem(LOADER_STORAGE_KEY) === "true";
+    } catch {
+      repeat = false;
+    }
+    const countDuration = reduced ? 0.01 : repeat ? 0.8 : 1.5;
     const counter = { v: 0 };
 
     const tl = gsap.timeline({
@@ -43,7 +51,7 @@ export function Preloader() {
         counter,
         {
           v: 100,
-          duration: reduced ? 0.01 : 1.5,
+          duration: countDuration,
           ease: "power2.inOut",
           onUpdate: () => {
             if (counterRef.current) {
@@ -56,7 +64,7 @@ export function Preloader() {
       .fromTo(
         lineRef.current,
         { scaleX: 0 },
-        { scaleX: 1, duration: reduced ? 0.01 : 1.5, ease: "power2.inOut" },
+        { scaleX: 1, duration: countDuration, ease: "power2.inOut" },
         0.4,
       );
 

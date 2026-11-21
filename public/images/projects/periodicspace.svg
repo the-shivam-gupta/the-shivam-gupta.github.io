@@ -9,7 +9,6 @@
     <path d="M 84 146 h 12 M 90 140 v 12"/>
     <path d="M 1538 966 h 12 M 1544 960 v 12"/>
   </g>
-  <text x="80" y="80" font-family="monospace" font-size="20" fill="#5c584e">PERIODICSPACE &#8212; PERIODIC TABLE EXPLORER / 01</text>
   <g transform="translate(1500 84)" stroke="#5c584e" stroke-width="1.5" fill="none">
     <ellipse cx="0" cy="0" rx="24" ry="9"/>
     <ellipse cx="0" cy="0" rx="24" ry="9" transform="rotate(60 0 0)"/>
@@ -284,5 +283,4 @@
   <rect x="1397.8" y="880" width="68.2" height="44" rx="6" fill="#2f8a72" stroke="#0a0a0b" stroke-width="1.5"/>
   <text x="1431.9" y="907.0" text-anchor="middle" font-family="monospace" font-size="15" font-weight="bold" fill="#f3f3ee">Lr</text>
 
-  <text x="80" y="980" font-family="monospace" font-size="16" fill="#5c584e">118 ELEMENTS &#8212; TABLE &#183; LIST &#183; PROPERTIES &#183; GAME MODES / BUILT 2026</text>
 </svg>

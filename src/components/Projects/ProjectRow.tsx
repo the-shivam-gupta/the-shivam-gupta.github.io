@@ -10,7 +10,11 @@ interface ProjectRowProps {
 
 export function ProjectRow({ project, priority }: ProjectRowProps) {
   return (
-    <article className={styles.project} id={`project-${project.index}`}>
+    <article
+      className={styles.project}
+      id={`project-${project.index}`}
+      data-reveal-skip-mobile
+    >
       <header className={styles.projectHead}>
         <div className={styles.headLeft}>
           <span className={styles.number} data-parallax data-speed="0.25">

@@ -13,6 +13,13 @@
   will-change: transform, opacity;
 }
 
+// Hidden while the booking pop-up is open (it covers the screen anyway),
+// so its close button can never tap through to the hamburger.
+:global(html.booking-open) .nav {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .scrolled {
   height: var(--nav-h-scrolled);
   background: rgba(231, 228, 221, 0.78);
@@ -90,6 +97,131 @@
   color: var(--ink);
 }
 
+// Resume icon + hamburger share one right-hand slot so the header's
+// space-between layout is untouched.
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.resume {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  transition: color 0.3s ease;
+}
+
+.resume:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: -4px;
+}
+
+// Small tooltip below the icon (pointer devices / keyboard focus only).
+.resume::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 50%;
+  translate: 50% -4px;
+  padding: 0.4rem 0.6rem;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: var(--track-label);
+  color: var(--bg-4);
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, translate 0.25s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .resume:hover {
+    color: var(--accent);
+  }
+
+  .resume:hover::after {
+    opacity: 1;
+    translate: 50% 0;
+  }
+}
+
+.resume:focus-visible::after {
+  opacity: 1;
+  translate: 50% 0;
+}
+
+// Touch screens have no hover tooltip, so below desktop the icon gets a
+// visible mono label in the header's link style.
+.resumeLabel {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .resume {
+    width: auto;
+    gap: 0.45rem;
+    padding-inline: 0.5rem;
+  }
+
+  .resumeLabel {
+    display: inline;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    letter-spacing: var(--track-label);
+    color: var(--ink-soft);
+    // Optical alignment with the icon.
+    padding-top: 1px;
+  }
+
+  .resume svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  // The label already says what it is.
+  .resume::after {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  // Push the links to the right, next to the resume icon.
+  .desktopNav {
+    margin-left: auto;
+  }
+
+  // Breathing room between the email and the resume icon, plus a little
+  // extra inset from the right edge.
+  .actions {
+    margin-left: clamp(1.25rem, 2.5vw, 2.5rem);
+    margin-right: 0.5rem;
+  }
+
+  // Keep the tooltip inside the viewport at the header's right edge.
+  .resume::after {
+    right: 0;
+    translate: 0 -4px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .resume:hover::after {
+      translate: 0 0;
+    }
+  }
+
+  .resume:focus-visible::after {
+    translate: 0 0;
+  }
+}
+
 .burger {
   display: none;
   position: relative;
@@ -137,7 +269,9 @@
 
 .overlayLink {
   display: flex;
-  align-items: baseline;
+  // Centre the small index on the big word instead of hanging it off
+  // the baseline.
+  align-items: center;
   gap: 1.25rem;
   width: 100%;
   text-align: left;
@@ -156,16 +290,22 @@
   color: var(--accent);
 }
 
-.overlayLinkActive .linkIndex {
-  color: var(--accent);
-}
-
 .overlayLink .linkIndex {
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  color: var(--ink-faint);
+  font-size: 0.78rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
   flex-shrink: 0;
   width: 2.5rem;
+  transition: color 0.3s ease;
+}
+
+// Declared after the base rule so the accent wins (same specificity).
+.overlayLink:hover .linkIndex,
+.overlayLinkActive .linkIndex {
+  color: var(--accent);
 }
 
 .overlayFooter {
@@ -174,10 +314,29 @@
   gap: 0.5rem;
 }
 
+.overlayEmail,
+.overlayMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+// Same width for both icons so the two text lines start on one edge.
+.overlayIcon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
 .overlayEmail {
   font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  letter-spacing: var(--track-label);
+  // Scales with the screen and uses tighter tracking so the full address
+  // always fits on one line (down to 320px wide).
+  font-size: clamp(0.72rem, 3.6vw, var(--fs-sm));
+  letter-spacing: 0.06em;
   color: var(--ink);
 }
 
@@ -196,7 +355,7 @@
   }
 
   .overlayLink .linkIndex {
-    width: 2rem;
+    width: 2.25rem;
   }
 }
 
@@ -211,11 +370,21 @@
   }
 }
 
+// Safety net: never show the mobile overlay on desktop, even mid-animation
+// (GSAP sets display inline, hence !important).
+@media (min-width: 1024px) {
+  .overlay {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nav {
     transition: none;
   }
-  .burger span {
+  .burger span,
+  .resume,
+  .resume::after {
     transition: none;
   }
 }

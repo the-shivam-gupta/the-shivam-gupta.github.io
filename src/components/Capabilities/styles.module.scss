@@ -139,7 +139,6 @@
   font-weight: 800;
   letter-spacing: 0;
   color: var(--accent);
-  -webkit-text-stroke: 1px var(--ink);
   line-height: 1;
 }
 
@@ -200,7 +199,7 @@
 }
 
 .readMoreArrow {
-  transition: transform 0.25s var(--ease-out);
+  transition: transform 0.35s var(--ease-out);
 }
 
 .readMore:hover,
@@ -212,9 +211,14 @@
 }
 
 .readMore:hover .readMoreArrow,
-.readMore:focus-visible .readMoreArrow,
-.readMoreOpen .readMoreArrow {
-  transform: translateX(5px);
+.readMore:focus-visible .readMoreArrow {
+  transform: rotate(90deg);
+}
+
+.readMoreOpen .readMoreArrow,
+.readMoreOpen:hover .readMoreArrow,
+.readMoreOpen:focus-visible .readMoreArrow {
+  transform: rotate(45deg);
 }
 
 .readMore:focus-visible {
@@ -275,7 +279,6 @@
   font-size: clamp(2.25rem, 4.5vw, 3.75rem);
   line-height: 1;
   letter-spacing: 0;
-  -webkit-text-stroke: 1px var(--ink);
   color: var(--accent);
 }
 
@@ -331,8 +334,14 @@
 }
 
 @media (max-width: 767px) {
+  // ---- Mobile: a tight stack of cards; "Read more" opens the pop-up ----
+
+  .head {
+    margin-bottom: 2rem;
+  }
+
   .row {
-    padding-block: 2rem;
+    padding-block: 0.6rem;
   }
 
   .path,
@@ -345,13 +354,119 @@
     margin-left: 0 !important;
   }
 
-  .cardTitle {
-    font-size: 1.15rem;
+  .card,
+  .detailPanel {
+    background: var(--bg-4);
+    backdrop-filter: none;
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset,
+      0 18px 40px -30px rgba(31, 30, 26, 0.4);
   }
 
+  .card {
+    padding: 1.5rem 1.4rem 1.1rem;
+  }
+
+  .cardIndex {
+    font-size: 2.25rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .cardTitle {
+    font-size: 1.3rem;
+    line-height: 1.2;
+    margin-bottom: 0.6rem;
+  }
+
+  .cardText {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+
+  // Footer row separated by a hairline; "Read more" as a quiet text link.
+  .cardFoot {
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--line-strong);
+    flex-wrap: nowrap;
+  }
+
+  .handle {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .readMore,
+  .readMore:hover,
+  .readMore:focus-visible,
+  .readMoreOpen {
+    flex-shrink: 0;
+    padding: 0.6rem 0;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 0.7rem;
+  }
+
+  .readMoreHit {
+    inset: -0.5rem -0.75rem;
+  }
+
+  // While a pop-up is open, push the other cards back: blurred + faded.
+  // Done with `filter` because the entrance tween leaves an inline
+  // opacity on .card that would override an opacity rule here. Only
+  // applies while a pop-up is open, so there's no cost while scrolling.
+  .cardDimmed {
+    filter: blur(4px) opacity(0.35);
+  }
+
+  // Pop-up over the card (same behaviour as desktop).
   .detailPanel {
-    min-height: 160%;
-    padding: 1.5rem;
+    min-height: 100%;
+    padding: 1.5rem 1.4rem;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset,
+      0 24px 50px -24px rgba(31, 30, 26, 0.45);
+  }
+
+  .detailClose {
+    top: 1rem;
+    right: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .detailHead {
+    margin-bottom: 1.1rem;
+  }
+
+  .detailIndex {
+    font-size: 2.25rem;
+  }
+
+  .detailTitle {
+    font-size: 1.3rem;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+    padding-right: 2.5rem;
+  }
+
+  .detailText {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    margin-bottom: 1.5rem;
+  }
+
+  .detailKeyword {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    padding: 0.4rem 0.75rem;
   }
 }
 

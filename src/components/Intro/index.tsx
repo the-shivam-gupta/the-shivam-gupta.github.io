@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "@/animations/register";
 import { prefersReducedMotion } from "@/animations/reducedMotion";
 import { capabilities } from "@/data/capabilities";
@@ -49,6 +49,11 @@ const revealItems = buildRevealItems(statementParts);
 
 const EXPANDED_WIDTH_PX = 304;
 const EDGE_SAFE_MARGIN_PX = 24;
+// Mobile: the open card spans the content column, clamped inside the
+// side gutters. Keep in sync with $chip-open-w-mobile in the stylesheet.
+const MOBILE_BREAKPOINT_PX = 768;
+const MOBILE_GUTTER_PX = 20;
+const MOBILE_MAX_W_PX = 384;
 
 export function Intro() {
   const rootRef = useRef<HTMLElement>(null);
@@ -56,6 +61,7 @@ export function Intro() {
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
+  const [shifts, setShifts] = useState<Record<string, number>>({});
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const wrapRefs = useRef<Record<string, HTMLSpanElement | null>>({});
   const targetRefs = useRef<(HTMLElement | null)[]>([]);
@@ -65,6 +71,23 @@ export function Intro() {
     const wrap = wrapRefs.current[id];
     if (!wrap) return;
     const rect = wrap.getBoundingClientRect();
+
+    if (window.innerWidth < MOBILE_BREAKPOINT_PX) {
+      // Offset (via `left`, which GSAP never touches) that moves the open
+      // card from the chip's position to the centre of the viewport.
+      const vw = document.documentElement.clientWidth;
+      const openW = Math.min(vw - MOBILE_GUTTER_PX * 2, MOBILE_MAX_W_PX);
+      const shift = Math.round((vw - openW) / 2 - rect.left);
+      setShifts((prev) => (prev[id] === shift ? prev : { ...prev, [id]: shift }));
+      setFlipped((prev) => {
+        if (!prev.has(id)) return prev;
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      return;
+    }
+
     const overflowsRight = rect.left + EXPANDED_WIDTH_PX + EDGE_SAFE_MARGIN_PX > window.innerWidth;
     setFlipped((prev) => {
       if (prev.has(id) === overflowsRight) return prev;
@@ -225,6 +248,7 @@ export function Intro() {
                   isOpen && styles.open,
                   flipped.has(cap.index) && styles.flipped,
                 )}
+                style={{ "--chip-shift": `${shifts[cap.index] ?? 0}px` } as CSSProperties}
                 aria-expanded={isOpen}
                 aria-label={cap.title}
                 onMouseEnter={() => hoverIn(cap.index)}
@@ -262,3 +286,4 @@ export function Intro() {
     </section>
   );
 }
+

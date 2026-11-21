@@ -6,7 +6,6 @@
     <line x1="0" y1="500" x2="1600" y2="500"/>
     <line x1="0" y1="750" x2="1600" y2="750"/>
   </g>
-  <text x="80" y="80" font-family="monospace" font-size="20" fill="#5c584e">LABOURSERVICES - JOB MATCHING / 04</text>
 
   <!-- user -->
   <ellipse cx="260" cy="858" rx="168" ry="10" fill="#ddd8c9"/>
@@ -128,5 +127,4 @@
   <text x="1235" y="792" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#0a0a0b">SUBMITTED</text>
 
   <!-- caption -->
-  <text x="80" y="940" font-family="monospace" font-size="18" fill="#5c584e">SELECT &#8594; NOTIFY &#8594; ON-SITE &#8594; REVIEW</text>
 </svg>

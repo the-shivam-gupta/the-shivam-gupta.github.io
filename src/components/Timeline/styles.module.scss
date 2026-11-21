@@ -93,7 +93,7 @@
 .item {
   position: relative;
   display: grid;
-  grid-template-columns: 6rem 1fr auto;
+  grid-template-columns: 6rem 1fr;
   gap: clamp(1.25rem, 3vw, 2.5rem);
   padding-block: clamp(2rem, 5vh, 3.5rem);
   border-bottom: 1px solid var(--line);
@@ -127,12 +127,6 @@
   color: var(--ink-soft);
 }
 
-.itemIndex {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  color: var(--ink-faint);
-  padding-top: 0.5rem;
-}
 
 @media (max-width: 1023px) {
   .grid {
@@ -146,21 +140,121 @@
 }
 
 @media (max-width: 767px) {
-  .item {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    padding-left: 0;
-  }
+  // ---- Mobile: a scroll-driven journey ----
+  // Rail on the left with a node per milestone; each milestone lights up
+  // as it reaches the reading zone (classes set in index.tsx).
 
-  .itemIndex {
-    display: none;
+  .counter {
+    display: none; // the rail fill already shows progress
   }
 
   .railWrap {
-    padding-left: 1.25rem;
+    --rail-gap: 1.75rem;
+    padding-left: var(--rail-gap);
+  }
+
+  .rail {
+    top: 2.4rem;
+    bottom: 2.4rem;
+  }
+
+  .item {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    padding-block: 2rem;
+    border: none;
+  }
+
+  .item:first-child {
+    border-top: none;
+  }
+
+  // Node on the rail, centred on the year.
+  .item::before {
+    content: "";
+    position: absolute;
+    top: calc(2rem + 1.15rem);
+    left: calc(var(--rail-gap) * -1 - 5.5px);
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--bg-2);
+    border: 1px solid var(--ink);
+    transition: background-color 0.4s ease, border-color 0.4s ease,
+      box-shadow 0.5s var(--ease-out);
   }
 
   .year {
-    font-size: 1.5rem;
+    font-family: var(--font-numeral);
+    font-weight: 800;
+    font-size: clamp(2.75rem, 15vw, 3.75rem);
+    line-height: 0.9;
+    letter-spacing: 0;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--ink);
+    transition: color 0.5s ease, -webkit-text-stroke-color 0.5s ease;
+  }
+
+  .body {
+    padding-top: 0;
+    transition: opacity 0.6s ease, transform 0.6s var(--ease-out);
+  }
+
+  .itemTitle {
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+
+  .itemText {
+    margin-top: 0.6rem;
+    font-size: 0.975rem;
+    line-height: 1.6;
+  }
+
+
+  // -- Live states (only when JS is driving them) --
+  .listLive .item::before {
+    border-color: var(--line-strong);
+  }
+
+  .listLive .year {
+    -webkit-text-stroke-color: var(--ink-faint);
+  }
+
+  .listLive .body {
+    opacity: 0.3;
+    transform: translateY(0.5rem);
+  }
+
+  .listLive .itemReached::before {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .listLive .itemReached .year {
+    -webkit-text-stroke-color: var(--ink);
+  }
+
+  .listLive .itemReached .body {
+    opacity: 1;
+    transform: none;
+  }
+
+  .listLive .itemCurrent::before {
+    box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+
+  .listLive .itemCurrent .year {
+    color: var(--accent);
+    -webkit-text-stroke-color: var(--accent);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item::before,
+  .year,
+  .body {
+    transition: none;
   }
 }

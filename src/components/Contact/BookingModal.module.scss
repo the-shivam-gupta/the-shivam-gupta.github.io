@@ -1,0 +1,319 @@
+// Booking pop-up - editorial split modal on desktop, full-screen on mobile.
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 1500; // above the header (1300), below the custom cursor (2000)
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  visibility: hidden;
+  // No pointer-events:none here - during the fade-out the overlay keeps
+  // absorbing stray taps; visibility:hidden ends interaction afterwards.
+  transition: visibility 0s linear 0.4s;
+}
+
+.root.open {
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(31, 30, 26, 0.32);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.open .backdrop {
+  opacity: 1;
+}
+
+.dialog {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.82fr) minmax(0, 1.6fr);
+  width: min(70rem, 100%);
+  height: min(44rem, 100%);
+  background: var(--bg-4);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  box-shadow: 0 40px 90px -40px rgba(31, 30, 26, 0.45);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(16px) scale(0.985);
+  transition: opacity 0.35s ease, transform 0.5s var(--ease-out);
+}
+
+.open .dialog {
+  opacity: 1;
+  transform: none;
+}
+
+// ---- Close ----
+.close {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 3;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg-4);
+  color: var(--ink);
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+}
+
+// Hover: an accent fill blooms out from the centre behind the "x", which
+// eases slightly smaller - no rotation. Transform-only, so it's cheap.
+.close::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform 0.45s var(--ease-out);
+}
+
+.close svg {
+  transition: transform 0.45s var(--ease-out);
+}
+
+.close:hover,
+.close:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.close:hover::before,
+.close:focus-visible::before {
+  transform: scale(1);
+}
+
+.close:hover svg,
+.close:focus-visible svg {
+  transform: scale(0.85);
+}
+
+// Tactile press.
+.close:active {
+  transform: scale(0.92);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+// ---- Intro (left) ----
+.intro {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(2.25rem, 4vw, 3.25rem);
+  border-right: 1px solid var(--line);
+  background: var(--bg-3);
+  overflow-y: auto;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: var(--track-label);
+  color: var(--ink-soft);
+}
+
+.label::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+.title {
+  margin-top: 1.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.2vw, 2.85rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--track-tight);
+  color: var(--ink);
+}
+
+.desc {
+  margin-top: 1.25rem;
+  max-width: 30ch;
+  font-size: 0.975rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.meta {
+  margin-top: auto;
+  padding-top: 2rem;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.95rem;
+  border-top: 1px solid var(--line);
+}
+
+.metaRow:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.metaRow dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: var(--track-label);
+  color: var(--ink-muted);
+}
+
+.metaRow dt svg {
+  color: var(--accent);
+}
+
+.metaRow dd {
+  font-size: 0.9rem;
+  color: var(--ink);
+  text-align: right;
+}
+
+
+
+// ---- Booker (right) ----
+.booker {
+  position: relative;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4.5rem clamp(1.75rem, 3vw, 2.75rem) 2rem;
+}
+
+
+
+
+
+// ---- Mobile: full-screen sheet, one natural vertical scroll ----
+@media (max-width: 767px) {
+  .root {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .dialog {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    transform: translateY(24px);
+  }
+
+  // Stays reachable while scrolling.
+  .close {
+    position: fixed;
+    top: max(0.9rem, env(safe-area-inset-top));
+    right: 1rem;
+    box-shadow: 0 6px 18px -10px rgba(31, 30, 26, 0.45);
+  }
+
+  .intro {
+    padding: 1.5rem var(--pad-x) 1.5rem;
+    padding-top: max(1.5rem, env(safe-area-inset-top));
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    overflow: visible;
+  }
+
+  .title {
+    margin-top: 1.1rem;
+    font-size: clamp(1.75rem, 8vw, 2.2rem);
+    padding-right: 3.5rem; // clear the close button
+  }
+
+  .title br {
+    display: none;
+  }
+
+  .desc {
+    margin-top: 0.75rem;
+    max-width: none;
+    font-size: 0.925rem;
+  }
+
+  // Duration + meeting type side by side, compact.
+  .meta {
+    margin-top: 1.25rem;
+    padding-top: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .metaRow,
+  .metaRow:last-child {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 0.8rem 0;
+    border: none;
+  }
+
+  .metaRow + .metaRow {
+    padding-left: 1rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .metaRow dd {
+    text-align: left;
+    font-size: 0.85rem;
+  }
+
+
+  // Calendar full width, time slots below the selected date.
+  .booker {
+    overflow: visible;
+    padding: 1.5rem var(--pad-x) calc(2rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .dialog,
+  .close,
+  .close::before,
+  .close svg {
+    transition: none;
+  }
+}

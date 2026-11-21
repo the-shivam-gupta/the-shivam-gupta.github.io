@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { gsap } from "@/animations/register";
+import { Plus } from "lucide-react";
+import { gsap, ScrollTrigger } from "@/animations/register";
 import { prefersReducedMotion } from "@/animations/reducedMotion";
 import { services } from "@/data/services";
 import { cx, formatNumber } from "@/lib/utils";
@@ -19,6 +20,15 @@ export function Services() {
   const descRefs = useRef<Array<HTMLParagraphElement | null>>([]);
 
   const [activeIndex, setActiveIndex] = useState(0);
+  // Mobile accordion: which service is expanded (first one by default).
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  const toggleService = (i: number) => {
+    setOpenIndex((cur) => (cur === i ? null : i));
+    // Page height changes once the expand transition ends - re-measure
+    // the scroll triggers further down the page (tap-only, not per frame).
+    window.setTimeout(() => ScrollTrigger.refresh(), 550);
+  };
 
   // Reserves the same description height across every panel so the tech
   // tags below it line up, regardless of how many lines each wraps to.
@@ -128,8 +138,26 @@ export function Services() {
                 ref={(el) => {
                   panelRefs.current[i] = el;
                 }}
-                className={cx(styles.panel, i === activeIndex && styles.panelActive)}
+                className={cx(
+                  styles.panel,
+                  i === activeIndex && styles.panelActive,
+                  i === openIndex && styles.panelOpen,
+                )}
               >
+                {/* Mobile-only accordion toggle covering the header row. */}
+                <button
+                  type="button"
+                  className={styles.panelToggle}
+                  onClick={() => toggleService(i)}
+                  aria-expanded={i === openIndex}
+                  aria-controls={`service-body-${service.index}`}
+                  aria-label={service.title.join(" ")}
+                >
+                  <span className={styles.panelToggleIcon} aria-hidden="true">
+                    <Plus size={16} strokeWidth={1.5} />
+                  </span>
+                </button>
+
                 <span className={styles.panelNumber} aria-hidden="true">
                   {service.index}
                 </span>
@@ -142,27 +170,31 @@ export function Services() {
                   ))}
                 </h3>
 
-                <span className={styles.accentLine} aria-hidden="true" />
+                <div id={`service-body-${service.index}`} className={styles.panelBody}>
+                  <div className={styles.panelBodyInner}>
+                    <span className={styles.accentLine} aria-hidden="true" />
 
-                <p
-                  ref={(el) => {
-                    descRefs.current[i] = el;
-                  }}
-                  className={styles.panelDesc}
-                >
-                  {service.description}
-                </p>
+                    <p
+                      ref={(el) => {
+                        descRefs.current[i] = el;
+                      }}
+                      className={styles.panelDesc}
+                    >
+                      {service.description}
+                    </p>
 
-                <ul
-                  className={styles.tech}
-                  aria-label={`${service.title.join(" ")} - technologies`}
-                >
-                  {service.technologies.map((t) => (
-                    <li key={t} className={styles.techItem}>
-                      {t}
-                    </li>
-                  ))}
-                </ul>
+                    <ul
+                      className={styles.tech}
+                      aria-label={`${service.title.join(" ")} - technologies`}
+                    >
+                      {service.technologies.map((t) => (
+                        <li key={t} className={styles.techItem}>
+                          {t}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               </li>
             ))}
           </ul>

@@ -18,7 +18,7 @@ const initials = (name: string) =>
     .toUpperCase();
 
 const layerMarkup = (t: Testimonial): string => `
-  <blockquote class="${styles.tQuote}">&ldquo;${t.quote}&rdquo;</blockquote>
+  <blockquote class="${styles.tQuote}">${t.quote}</blockquote>
   <div class="${styles.tAuthor}">
     <span class="${styles.tAvatar}" aria-hidden="true">${initials(t.author)}</span>
     <span class="${styles.tMeta}">
@@ -88,7 +88,9 @@ export function Testimonials() {
       let max = 0;
       for (const t of testimonials) {
         const probe = document.createElement("div");
-        probe.style.cssText = `position:absolute;top:0;left:-9999px;width:${el.clientWidth}px;visibility:hidden;`;
+        // Use the layer class so card padding/borders are measured too.
+        probe.className = styles.layer;
+        probe.style.cssText = `position:absolute;top:0;left:-9999px;width:${el.clientWidth}px;height:auto;visibility:hidden;`;
         probe.innerHTML = layerMarkup(t);
         el.appendChild(probe);
         max = Math.max(max, probe.offsetHeight);

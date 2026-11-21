@@ -6,7 +6,6 @@
     <line x1="0" y1="500" x2="1600" y2="500"/>
     <line x1="0" y1="750" x2="1600" y2="750"/>
   </g>
-  <text x="80" y="90" font-family="monospace" font-size="20" fill="#5c584e">MEDGUIDE - ML DIAGNOSTIC TOOL / 03</text>
 
   <!-- medical cross badge -->
   <rect x="1420" y="110" width="110" height="110" rx="26" fill="none" stroke="#1f1e1a" stroke-width="2"/>
@@ -122,5 +121,4 @@
   </g>
 
   <!-- caption -->
-  <text x="80" y="940" font-family="monospace" font-size="18" fill="#5c584e">SYMPTOMS &#8594; DIAGNOSIS &#8594; REMEDIES / CLINIC REFERRAL</text>
 </svg>

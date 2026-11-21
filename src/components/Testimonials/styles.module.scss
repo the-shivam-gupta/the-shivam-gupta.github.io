@@ -91,6 +91,14 @@
   text-wrap: balance;
 }
 
+.tQuote::before {
+  content: "\201C";
+}
+
+.tQuote::after {
+  content: "\201D";
+}
+
 .tAuthor {
   margin-top: 2.5rem;
   display: flex;
@@ -158,17 +166,147 @@
 }
 
 @media (max-width: 767px) {
+  // Mobile: header row (label + counter), a quote card, then a control
+  // bar (arrows) within thumb reach.
+  .testimonials {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "label progress"
+      "stage stage"
+      ". controls";
+    align-items: center;
+    column-gap: 1.25rem;
+    overflow-x: clip;
+  }
+
+  .head {
+    display: contents;
+  }
+
+  .label {
+    grid-area: label;
+    gap: 0.75rem;
+  }
+
+  .label::before {
+    width: 1.5rem;
+  }
+
+  .foot {
+    grid-area: progress;
+    margin-top: 0;
+  }
+
+  .progress {
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+  }
+
+  .progressTotal {
+    font-size: 1em;
+  }
+
   .stage {
-    min-height: clamp(22rem, 60vh, 26rem);
+    grid-area: stage;
+    margin-top: 1.75rem;
+    min-height: 0;
+    align-items: stretch;
+    align-content: stretch;
+  }
+
+  // Each slide is a card; the author block pins to the bottom so cards of
+  // different quote lengths share one clean height.
+  .layer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 3.25rem 1.5rem 1.5rem;
+    text-align: left;
+    background: var(--bg-4);
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset,
+      0 18px 40px -28px rgba(31, 30, 26, 0.35);
+    overflow: hidden;
+  }
+
+  // Accent quote mark as the card's anchor - a soft, fully rounded "66"
+  // drawn as an SVG mask (round bowls + round-capped tails, no sharp tips).
+  .layer::before {
+    $quote-mark: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 36'%3E%3Cg fill='black'%3E%3Ccircle cx='11' cy='25' r='9'/%3E%3Ccircle cx='35' cy='25' r='9'/%3E%3C/g%3E%3Cg fill='none' stroke='black' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M4.5 24C4.5 14 9 7 16 4.5'/%3E%3Cpath d='M28.5 24C28.5 14 33 7 40 4.5'/%3E%3C/g%3E%3C/svg%3E";
+
+    content: "";
+    position: absolute;
+    top: 1.35rem;
+    left: 1.5rem;
+    width: 2.25rem;
+    height: 1.7rem;
+    background: var(--accent);
+    -webkit-mask: url($quote-mark) no-repeat left top / contain;
+    mask: url($quote-mark) no-repeat left top / contain;
+    pointer-events: none;
   }
 
   .tQuote {
-    font-size: clamp(1.6rem, 7.5vw, 2.3rem);
+    font-size: clamp(1.25rem, 5.4vw, 1.6rem);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+
+  .tAuthor {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--line-strong);
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .tQuote::before,
+  .tQuote::after {
+    content: none;
+  }
+
+  // Spacer above the author so short quotes never touch the divider.
+  .tQuote {
+    margin-bottom: 2rem;
   }
 
   .tAvatar {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    font-size: 0.66rem;
+  }
+
+  .tMeta {
+    min-width: 0;
+    gap: 0.3rem;
+  }
+
+  .tName {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+  }
+
+  .tRole {
+    font-size: 0.6rem;
+    line-height: 1.55;
+    letter-spacing: 0.12em;
+  }
+
+  .controls {
+    grid-area: controls;
+    margin-top: 1.5rem;
+  }
+
+  .control {
+    width: 2.75rem;
+    height: 2.75rem;
+    background: var(--bg-4);
   }
 }
 

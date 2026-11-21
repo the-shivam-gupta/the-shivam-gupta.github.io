@@ -17,7 +17,6 @@
     <path d="M 350 596 h 12 M 356 590 v 12"/>
     <path d="M 1538 916 h 12 M 1544 910 v 12"/>
   </g>
-  <text x="80" y="80" font-family="monospace" font-size="20" fill="#5c584e">SHOPVERSE - E-COMMERCE PLATFORM / 02</text>
 
   <!-- user session chip -->
   <rect x="70" y="232" width="210" height="50" rx="25" fill="#faf8f2" stroke="#ddd8c9" stroke-width="1.5"/>
@@ -311,5 +310,4 @@
   <path d="M 1346 770 L 1334 786 H 1341 L 1338 796 L 1352 780 H 1345 L 1348 770 Z" fill="#ff4d2e"/>
 
   <!-- caption -->
-  <text x="80" y="944" font-family="monospace" font-size="16" fill="#5c584e">MULTI-CATEGORY COMMERCE - DISCOVER &#183; COMPARE &#183; SAVE &#183; CHECKOUT</text>
 </svg>

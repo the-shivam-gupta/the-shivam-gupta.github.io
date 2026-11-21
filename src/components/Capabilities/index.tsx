@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { gsap } from "@/animations/register";
 import { prefersReducedMotion } from "@/animations/reducedMotion";
 import { capabilities } from "@/data/capabilities";
@@ -399,7 +399,9 @@ export function Capabilities() {
                           <span className={styles.readMoreLabel}>
                             {isOpen ? "Close" : "Read more"}
                           </span>
-                          <ArrowRight
+                          {/* "+" = expands in place (pop-up), not a new page.
+                              Rotates into a "x" while the pop-up is open. */}
+                          <Plus
                             className={styles.readMoreArrow}
                             size={14}
                             strokeWidth={1.75}

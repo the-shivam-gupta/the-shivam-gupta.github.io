@@ -10,9 +10,15 @@ export function initGlobalReveals(scope: HTMLElement) {
   const reduced = prefersReducedMotion();
   if (reduced) return;
 
+  // Containers marked [data-reveal-skip-mobile] animate as a whole on
+  // mobile (e.g. project cards), so their inner reveals are skipped there.
+  const mobile = window.matchMedia("(max-width: 767px)").matches;
+  const keep = (el: HTMLElement) =>
+    !(mobile && el.closest("[data-reveal-skip-mobile]"));
+
   const rise = gsap.utils.toArray<HTMLElement>(
     scope.querySelectorAll("[data-reveal]"),
-  );
+  ).filter(keep);
 
   rise.forEach((el) => {
     const type = el.getAttribute("data-reveal");
@@ -54,11 +60,11 @@ export function initGlobalReveals(scope: HTMLElement) {
 
   const lineBlocks = gsap.utils.toArray<HTMLElement>(
     scope.querySelectorAll("[data-reveal-lines]"),
-  );
+  ).filter(keep);
   lineBlocks.forEach((el) => revealLines(el, { immediate: false }));
 
   const wordBlocks = gsap.utils.toArray<HTMLElement>(
     scope.querySelectorAll("[data-reveal-words]"),
-  );
+  ).filter(keep);
   wordBlocks.forEach((el) => scrubWords(el));
 }

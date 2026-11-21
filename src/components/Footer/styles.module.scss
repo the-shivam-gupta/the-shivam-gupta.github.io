@@ -5,29 +5,31 @@
   background: var(--bg-2);
 }
 
+// ---- Desktop: brand | built with | navigate, then a large wordmark ----
 .top {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  // Columns sized to their content; the free space is split evenly
+  // between them (space-between), so both visible gaps match.
+  grid-template-columns: minmax(0, 24rem) minmax(0, 24rem) minmax(0, 13rem);
   justify-content: space-between;
-  gap: 3rem;
-  flex-wrap: wrap;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
 }
 
 .brand {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  max-width: 24ch;
+  gap: 1.25rem;
 }
 
 .logo {
   font-family: var(--font-mono);
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   text-transform: uppercase;
   letter-spacing: var(--track-label);
   color: var(--ink);
   text-align: left;
-  padding-block: 0.5rem;
+  align-self: flex-start;
 }
 
 .logoDot {
@@ -35,55 +37,149 @@
 }
 
 .tagline {
+  max-width: 34ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.colLabel {
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: 0.62rem;
   text-transform: uppercase;
   letter-spacing: var(--track-label);
   color: var(--ink-faint);
-  line-height: 1.8;
 }
 
+// Centre column: the stack, as hairline rows (name left, role right).
+.stack {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.stackRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--line-faint);
+}
+
+.stackRow:last-child {
+  border-bottom: none;
+}
+
+.stackName {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.stackRole {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+}
+
+// Tablet: brand on its own row, built with + navigate side by side.
+@media (max-width: 1023px) {
+  .top {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .brand {
+    grid-column: 1 / -1;
+  }
+}
+
+// Indexed links (00 Home, 01 About...) - same idea as the menu.
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  counter-reset: footer-link -1;
 }
 
 .navLink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-block: 0.55rem;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   text-transform: uppercase;
   letter-spacing: var(--track-label);
   color: var(--ink-soft);
-  transition: color 0.3s ease, transform 0.4s var(--ease-out);
-  display: inline-block;
-  padding-block: 0.6rem;
   text-align: left;
+  counter-increment: footer-link;
+  transition: color 0.3s ease, transform 0.4s var(--ease-out);
 }
+
+.navLink::before {
+  content: counter(footer-link, decimal-leading-zero);
+  font-size: 0.6rem;
+  color: var(--accent);
+}
+
+
+
+
+
 
 @media (hover: hover) and (pointer: fine) {
   .navLink:hover {
     color: var(--ink);
-    transform: translateX(0.5rem);
+    transform: translateX(0.4rem);
   }
 }
 
 @media (hover: none) and (pointer: coarse) {
   .navLink:active {
     color: var(--ink);
-    transform: translateX(0.5rem);
   }
 }
 
+// Large name as the footer's signature.
+.wordmark {
+  margin-top: clamp(3.5rem, 8vw, 6rem);
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 10.5vw, 12rem);
+  font-weight: 500;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden; // never widen the page, whatever the font metrics
+  color: var(--ink);
+  user-select: none;
+}
+
+.wordmark span {
+  color: var(--accent);
+}
+
 .bottom {
-  margin-top: 4rem;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
   padding-top: 1.5rem;
   border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  flex-wrap: wrap;
 }
 
 .copyright {
@@ -94,13 +190,16 @@
   color: var(--ink-faint);
 }
 
+// Round back-to-top, matching the site's circle buttons.
 .backTop {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem 1rem;
-  min-height: 3rem;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
   border: 1px solid var(--line-strong);
+  border-radius: 50%;
   color: var(--ink);
   transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
   will-change: transform;
@@ -123,31 +222,105 @@
 }
 
 .backTopText {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
+
 @media (max-width: 767px) {
-  .top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2.5rem;
+  // ---- Mobile: brand -> 2-col indexed links -> compact bottom row ----
+  .colLabel,
+  .wordmark {
+    display: none;
   }
 
-  .brand {
+  // Built with: shown after the links, with its own label.
+  .info {
     order: 2;
   }
 
+  .info .colLabel {
+    display: block;
+  }
+
+  .stackRow {
+    padding-block: 0.7rem;
+  }
+
+  .stackName {
+    font-size: 1.1rem;
+  }
+
+  .footer {
+    padding-block: 3rem 2rem;
+  }
+
+  .top {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2rem;
+  }
+
+  .brand {
+    max-width: none;
+    gap: 0.75rem;
+  }
+
+  .logo {
+    font-size: 1.6rem;
+    padding-block: 0;
+  }
+
+  // Readable sentence-case tagline instead of uppercase mono.
+  .tagline {
+    max-width: 32ch;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    text-transform: none;
+    letter-spacing: normal;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  // Links: two columns between hairlines, each with a small index.
   .nav {
-    order: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1.5rem;
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .navLink {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding-block: 0.85rem;
+    color: var(--ink);
   }
 
   .bottom {
-    justify-content: center;
-    text-align: center;
+    margin-top: 1.75rem;
+    padding-top: 0;
+    border-top: none;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
   }
+
+  .copyright {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    line-height: 1.7;
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

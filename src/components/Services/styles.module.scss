@@ -41,6 +41,9 @@
 .viewport {
   min-height: 0;
   display: flex;
+  // The track is wider than the screen until it's scrubbed into view;
+  // clip it here so it never widens the whole page (horizontal scroll).
+  overflow-x: clip;
 }
 
 .track {
@@ -60,6 +63,16 @@
 
 .panel:last-child {
   border-right: none;
+}
+
+// Mobile accordion parts - invisible to the desktop layout.
+.panelBody,
+.panelBodyInner {
+  display: contents;
+}
+
+.panelToggle {
+  display: none;
 }
 
 .panel:first-child {
@@ -254,12 +267,207 @@
   }
 }
 
+// ---- Mobile: numbered accordion ----
+// Light, hairline-divided rows; tap a row to expand its details.
 @media (max-width: 767px) {
+  .stage {
+    height: auto;
+    min-height: 0;
+    gap: 1.75rem;
+    padding: clamp(4rem, 12vh, 5.5rem) 0 clamp(3rem, 9vh, 4.5rem);
+  }
+
+  .viewport {
+    flex: none;
+    overflow: visible;
+    padding-inline: var(--pad-x);
+  }
+
+  .track {
+    flex-direction: column;
+    width: auto !important;
+    transform: none !important;
+  }
+
+  .panel,
+  .panel:first-child,
+  .panel:last-child {
+    position: relative;
+    width: 100% !important;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) 2.75rem;
+    align-items: center;
+    column-gap: 0.5rem;
+    padding: 1.35rem 0;
+    border-right: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .panel:first-child {
+    border-top: none;
+  }
+
+  .panelNumber {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    padding-top: 0.35rem;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    -webkit-text-stroke: 0;
+    transition: color 0.3s ease;
+  }
+
+  .panelTitle {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+
+  .titleLine {
+    font-size: clamp(1.3rem, 6vw, 1.6rem);
+    line-height: 1.05;
+    color: var(--ink);
+  }
+
+  // Full-row hit area; only the round icon is visible.
+  .panelToggle {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding-top: 1.35rem;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .panelToggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .panelToggleIcon {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    color: var(--ink);
+    transition: transform 0.4s var(--ease-out), background-color 0.3s ease,
+      border-color 0.3s ease;
+  }
+
+  // Expandable details (grid-rows 0fr -> 1fr: smooth height, no JS).
+  .panelBody {
+    display: grid;
+    grid-column: 2 / -1;
+    grid-row: 2;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s var(--ease-out);
+  }
+
+  .panelBodyInner {
+    display: block;
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .accentLine {
+    display: none;
+  }
+
+  .panelDesc {
+    min-height: 0 !important; // equal-height reservation is desktop-only
+    max-width: 36ch;
+    padding-top: 0.85rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  // Tech stack as one mono line: NEXT.JS / REACT / NODE.JS
+  .tech {
+    gap: 0.3rem 0;
+    padding-bottom: 0.2rem;
+  }
+
+  .techItem {
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+  }
+
+  .techItem + .techItem::before {
+    content: "/";
+    margin-inline: 0.55rem;
+    color: var(--accent);
+  }
+
+  // -- Open state --
+  .panelOpen .panelBody {
+    grid-template-rows: 1fr;
+  }
+
+  .panelOpen .panelBodyInner {
+    opacity: 1;
+    transition: opacity 0.4s ease 0.1s;
+  }
+
+  .panelOpen .panelNumber {
+    color: var(--accent);
+  }
+
+  .panelOpen .panelToggleIcon {
+    transform: rotate(45deg);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  // Neutralise the desktop gallery's "active panel" colouring.
+  .panelActive .titleLine {
+    color: var(--ink);
+  }
+
+  .panelActive .panelDesc {
+    color: var(--ink-soft);
+  }
+
+  .panelActive .techItem {
+    color: var(--ink-muted);
+  }
+
+  .panelActive:not(.panelOpen) .panelNumber {
+    color: var(--ink-faint);
+  }
+
+  .progress {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 768px) {
   @include stacked-layout;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  @include stacked-layout;
+  .panelBody,
+  .panelBodyInner,
+  .panelToggleIcon {
+    transition: none;
+  }
+
 
   .panelNumber,
   .titleLine,

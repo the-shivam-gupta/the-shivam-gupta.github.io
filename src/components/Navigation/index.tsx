@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { FileDown, Mail, MapPin } from "lucide-react";
 import { gsap } from "@/animations/register";
 import { scrollToTarget, setScrollLocked } from "@/lib/lenis-instance";
 import { useLoader } from "@/lib/loader-context";
 import { site } from "@/data/site";
 import { cx, formatNumber } from "@/lib/utils";
 import styles from "./styles.module.scss";
+
+// Served from public/Shivam_Gupta_Resume.pdf.
+const RESUME_HREF = "/Shivam_Gupta_Resume.pdf";
 
 export function Navigation() {
   const { ready } = useLoader();
@@ -107,6 +111,18 @@ export function Navigation() {
     }
   }, [menuOpen]);
 
+  // The overlay menu only exists below the desktop breakpoint - if the
+  // viewport grows past it (resize / rotate) while open, close it so the
+  // scroll lock and overlay are released.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMenuOpen(false);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   // Keyboard: Escape closes the menu; Tab is trapped inside the dialog
   useEffect(() => {
     if (!menuOpen) return;
@@ -205,18 +221,35 @@ export function Navigation() {
           </a>
         </nav>
 
-        <button
-          ref={burgerRef}
-          type="button"
-          className={cx(styles.burger, menuOpen && styles.burgerOpen)}
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-controls="mobile-menu"
-        >
-          <span />
-          <span />
-        </button>
+        <div className={styles.actions}>
+          <a
+            className={styles.resume}
+            href={RESUME_HREF}
+            target="_blank"
+            rel="noopener noreferrer"
+            download={`${site.name.replace(/\s+/g, "_")}_Resume.pdf`}
+            aria-label="Download Resume (PDF)"
+            data-tooltip="Download Resume"
+          >
+            <FileDown size={20} strokeWidth={1.25} aria-hidden="true" />
+            <span className={styles.resumeLabel} aria-hidden="true">
+              Resume
+            </span>
+          </a>
+
+          <button
+            ref={burgerRef}
+            type="button"
+            className={cx(styles.burger, menuOpen && styles.burgerOpen)}
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-controls="mobile-menu"
+          >
+            <span />
+            <span />
+          </button>
+        </div>
       </header>
 
       <div
@@ -230,6 +263,18 @@ export function Navigation() {
         aria-label="Menu"
       >
         <nav className={styles.overlayNav} aria-label="Mobile">
+          {/* Home: active until the first nav section is reached
+              (activeHref is "" while the hero/intro is in view). */}
+          <button
+            type="button"
+            className={cx(styles.overlayLink, activeHref === "" && styles.overlayLinkActive)}
+            data-menu-link
+            onClick={() => handleAnchor("#top")}
+            aria-current={activeHref === "" ? "true" : undefined}
+          >
+            <span className={styles.linkIndex}>00</span>
+            Home
+          </button>
           {site.nav.map((item, i) => (
             <button
               key={item.href}
@@ -249,9 +294,11 @@ export function Navigation() {
 
         <div className={styles.overlayFooter}>
           <a href={`mailto:${site.email}`} data-menu-link className={styles.overlayEmail}>
+            <Mail className={styles.overlayIcon} size={16} strokeWidth={1.25} aria-hidden="true" />
             {site.email}
           </a>
           <p className={styles.overlayMeta} data-menu-link>
+            <MapPin className={styles.overlayIcon} size={16} strokeWidth={1.25} aria-hidden="true" />
             {site.location}
           </p>
         </div>

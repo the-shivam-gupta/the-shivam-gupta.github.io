@@ -1,5 +1,4 @@
 import { experience } from "@/data/experience";
-import { formatNumber } from "@/lib/utils";
 import styles from "./styles.module.scss";
 
 export function Experience() {
@@ -18,13 +17,10 @@ export function Experience() {
       </div>
 
       <ul className={styles.list}>
-        {experience.map((item, i) => (
+        {experience.map((item) => (
           <li key={item.period} className={styles.item} data-reveal>
             <div className={styles.period}>
               <span className={styles.periodText}>{item.period}</span>
-              <span className={styles.itemIndex}>
-                {formatNumber(i + 1)}
-              </span>
             </div>
 
             <div className={styles.main}>
