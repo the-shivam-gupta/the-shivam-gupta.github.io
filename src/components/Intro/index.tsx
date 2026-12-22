@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "@/animations/register";
 import { prefersReducedMotion } from "@/animations/reducedMotion";
 import { capabilities } from "@/data/capabilities";
@@ -52,69 +52,128 @@ const EDGE_SAFE_MARGIN_PX = 24;
 // Mobile: the open card spans the content column, clamped inside the
 // side gutters. Keep in sync with $chip-open-w-mobile in the stylesheet.
 const MOBILE_BREAKPOINT_PX = 768;
-const MOBILE_GUTTER_PX = 20;
-const MOBILE_MAX_W_PX = 384;
+const MOBILE_GUTTER_PX = 48;
+const MOBILE_EDGE_MARGIN_PX = 12;
+const MOBILE_MAX_W_PX = 224;
+
+// Memoized so hover state changes don't re-render every letter span while a
+// chip is mid-animation.
+const Letter = memo(function Letter({
+  index,
+  char,
+  space,
+  targets,
+}: {
+  index: number;
+  char: string;
+  space: boolean;
+  targets: { current: (HTMLElement | null)[] };
+}) {
+  return (
+    <Fragment>
+      {space && " "}
+      <span
+        ref={(el) => {
+          targets.current[index] = el;
+        }}
+        className={styles.letter}
+      >
+        {char}
+      </span>
+    </Fragment>
+  );
+});
 
 export function Intro() {
   const rootRef = useRef<HTMLElement>(null);
   const statementRef = useRef<HTMLParagraphElement>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
-  const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const [shifts, setShifts] = useState<Record<string, number>>({});
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const wrapRefs = useRef<Record<string, HTMLSpanElement | null>>({});
   const targetRefs = useRef<(HTMLElement | null)[]>([]);
   const openId = pinnedId ?? hoverId;
 
+  // The card grows from the chip's centre. `shift` nudges it horizontally so
+  // the open card never runs off-screen.
   const measureFlip = (id: string) => {
     const wrap = wrapRefs.current[id];
     if (!wrap) return;
     const rect = wrap.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const centerX = rect.left + rect.width / 2;
+    let shift: number;
 
-    if (window.innerWidth < MOBILE_BREAKPOINT_PX) {
-      // Offset (via `left`, which GSAP never touches) that moves the open
-      // card from the chip's position to the centre of the viewport.
-      const vw = document.documentElement.clientWidth;
-      const openW = Math.min(vw - MOBILE_GUTTER_PX * 2, MOBILE_MAX_W_PX);
-      const shift = Math.round((vw - openW) / 2 - rect.left);
-      setShifts((prev) => (prev[id] === shift ? prev : { ...prev, [id]: shift }));
-      setFlipped((prev) => {
-        if (!prev.has(id)) return prev;
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-      return;
-    }
-
-    const overflowsRight = rect.left + EXPANDED_WIDTH_PX + EDGE_SAFE_MARGIN_PX > window.innerWidth;
-    setFlipped((prev) => {
-      if (prev.has(id) === overflowsRight) return prev;
-      const next = new Set(prev);
-      if (overflowsRight) {
-        next.add(id);
-      } else {
-        next.delete(id);
-      }
-      return next;
-    });
+    const isMobile = window.innerWidth < MOBILE_BREAKPOINT_PX;
+    const openW = isMobile
+      ? Math.min(vw - MOBILE_GUTTER_PX * 2, MOBILE_MAX_W_PX)
+      : Math.min(EXPANDED_WIDTH_PX, Math.max(248, vw * 0.34));
+    const margin = isMobile ? MOBILE_EDGE_MARGIN_PX : EDGE_SAFE_MARGIN_PX;
+    const left = centerX - openW / 2;
+    const clamped = Math.min(Math.max(left, margin), vw - openW - margin);
+    shift = clamped - left;
+    shift = Math.round(shift);
+    setShifts((prev) => (prev[id] === shift ? prev : { ...prev, [id]: shift }));
   };
 
+  // After a click closes a chip, ignore hover/focus re-opening it until the pointer leaves.
+  const suppressedId = useRef<string | null>(null);
+
+  // Mobile/touch: tap to open and close. Desktop: hover only, click does nothing.
+  const isTouchMode = () =>
+    window.innerWidth < MOBILE_BREAKPOINT_PX || window.matchMedia("(hover: none)").matches;
+
   const hoverIn = (id: string) => {
+    if (isTouchMode() || suppressedId.current === id) return;
     measureFlip(id);
     setHoverId(id);
   };
 
   const hoverOut = (id: string) => {
+    if (suppressedId.current === id) suppressedId.current = null;
     setHoverId((h) => (h === id ? null : h));
   };
 
   const toggle = (id: string) => {
+    if (!isTouchMode()) return;
+    if (openId === id) {
+      suppressedId.current = id;
+      setHoverId(null);
+      setPinnedId(null);
+      return;
+    }
+    suppressedId.current = null;
     measureFlip(id);
     setHoverId(null);
-    setPinnedId((p) => (p === id ? null : id));
+    setPinnedId(id);
   };
+
+  // Open/close timeline (modelled on heynesh.com's capability cards): one
+  // shared progress value drives size, padding, gap and the text row together,
+  // while the copy stays static and is simply revealed/clipped by the box.
+  useEffect(() => {
+    const instant = prefersReducedMotion();
+    Object.entries(chipRefs.current).forEach(([id, chip]) => {
+      if (!chip) return;
+      const open = openId === id;
+      gsap.to(chip, {
+        "--p": open ? 1 : 0,
+        duration: instant ? 0 : 0.65,
+        ease: open ? "power3.out" : "power2.out",
+        overwrite: "auto",
+      });
+      const body = chip.querySelector<HTMLElement>(`.${styles.chipBody}`);
+      if (body) {
+        gsap.to(body, {
+          height: open ? body.scrollHeight : 0,
+          duration: instant ? 0 : 0.65,
+          ease: open ? "power3.out" : "power2.out",
+          overwrite: "auto",
+        });
+      }
+    });
+  }, [openId]);
 
   useEffect(() => {
     if (!pinnedId) return;
@@ -209,17 +268,13 @@ export function Intro() {
 
           if (item.kind === "letter") {
             return (
-              <Fragment key={i}>
-                {needsSpace && " "}
-                <span
-                  ref={(el) => {
-                    targetRefs.current[i] = el;
-                  }}
-                  className={styles.letter}
-                >
-                  {item.char}
-                </span>
-              </Fragment>
+              <Letter
+                key={i}
+                index={i}
+                char={item.char}
+                space={needsSpace}
+                targets={targetRefs}
+              />
             );
           }
 
@@ -233,6 +288,8 @@ export function Intro() {
               key={i}
               ref={(el) => {
                 wrapRefs.current[cap.index] = el;
+                // Scroll-reveal targets the wrapper so it never touches the chip's own centring transform.
+                targetRefs.current[i] = el;
               }}
               className={styles.chipWrap}
             >
@@ -241,19 +298,19 @@ export function Intro() {
                 type="button"
                 ref={(el) => {
                   chipRefs.current[cap.index] = el;
-                  targetRefs.current[i] = el;
                 }}
                 className={cx(
                   styles.chip,
                   isOpen && styles.open,
-                  flipped.has(cap.index) && styles.flipped,
                 )}
                 style={{ "--chip-shift": `${shifts[cap.index] ?? 0}px` } as CSSProperties}
                 aria-expanded={isOpen}
                 aria-label={cap.title}
                 onMouseEnter={() => hoverIn(cap.index)}
                 onMouseLeave={() => hoverOut(cap.index)}
-                onFocus={() => hoverIn(cap.index)}
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(":focus-visible")) hoverIn(cap.index);
+                }}
                 onBlur={() => hoverOut(cap.index)}
                 onClick={() => toggle(cap.index)}
               >
