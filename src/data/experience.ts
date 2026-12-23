@@ -1,4 +1,7 @@
+export type ExperienceIcon = "briefcase" | "study" | "opensource";
+
 export interface ExperienceItem {
+  icon: ExperienceIcon;
   period: string;
   role: string;
   company: string;
@@ -10,6 +13,8 @@ export interface ExperienceItem {
 
 export const experience: ExperienceItem[] = [
   {
+    icon: "briefcase",
+
     period: "Feb 2026 - Present",
     role: "Full Stack Developer",
     company: "Pixtop Media Solutions Pvt Ltd (Webmaffia)",
@@ -25,6 +30,8 @@ export const experience: ExperienceItem[] = [
     ],
   },
   {
+    icon: "study",
+
     period: "Jan 2025 - Feb 2026",
     role: "Technical Prep (GATE - Computer Science)",
     company: "Self-Directed",
@@ -38,6 +45,8 @@ export const experience: ExperienceItem[] = [
     ],
   },
   {
+    icon: "opensource",
+
     period: "Aug 2023 - Jan 2025",
     role: "Open Source Contributor",
     company: "Community Contributions",

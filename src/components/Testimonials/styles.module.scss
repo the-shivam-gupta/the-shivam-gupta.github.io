@@ -1,16 +1,14 @@
 .testimonials {
+  background: var(--bg-2);
   padding-inline: var(--pad-x);
   padding-block: var(--section-space);
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 .head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 1.5rem;
+  margin-bottom: clamp(3rem, 8vh, 6rem);
 }
 
 .label {
@@ -31,287 +29,211 @@
   background: var(--accent);
 }
 
-.controls {
-  display: flex;
-  gap: 0.5rem;
+.title {
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: var(--track-tight);
 }
 
-.control {
-  width: 3rem;
-  height: 3rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  color: var(--ink);
-  transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
-}
+// Featured client quote ------------------------------------------------
 
-@media (hover: hover) and (pointer: fine) {
-  .control:hover {
-    color: var(--accent-ink);
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .control:active {
-    color: var(--accent-ink);
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-}
-
-.stage {
+.featured {
   position: relative;
   display: grid;
-  margin-top: clamp(3rem, 8vh, 6rem);
-  min-height: clamp(24rem, 50vh, 30rem);
-  align-content: center;
-  align-items: center;
+  gap: clamp(1.75rem, 4vh, 2.75rem);
+  padding: clamp(1.75rem, 4.5vw, 4rem);
+  margin-bottom: clamp(1rem, 2vw, 1.5rem);
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  border-radius: clamp(1rem, 2vw, 1.75rem);
+  overflow: hidden;
 }
 
-.layer {
-  grid-area: 1 / 1;
-  visibility: hidden;
-  opacity: 0;
-  text-align: center;
-  will-change: transform, opacity;
-}
-
-.tQuote {
+.mark {
+  position: absolute;
+  top: clamp(-1rem, -1vw, 0rem);
+  right: clamp(1rem, 4vw, 3.5rem);
   font-family: var(--font-display);
-  font-size: var(--fs-lg);
+  font-size: clamp(8rem, 18vw, 17rem);
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.16;
+  pointer-events: none;
+  user-select: none;
+}
+
+.quote {
+  position: relative;
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 4.4vw, 4.25rem);
   font-weight: 500;
-  line-height: 1.12;
+  line-height: 1.08;
   letter-spacing: var(--track-tight);
   color: var(--ink);
   text-wrap: balance;
 }
 
-.tQuote::before {
-  content: "\201C";
-}
-
-.tQuote::after {
-  content: "\201D";
-}
-
-.tAuthor {
-  margin-top: 2.5rem;
+.credit {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 1.1rem;
+  flex-wrap: wrap;
+  gap: 1rem 1.1rem;
+  padding-top: clamp(1.25rem, 3vh, 1.75rem);
+  border-top: 1px solid var(--line);
 }
 
-.tAvatar {
+.avatar {
   width: 3rem;
   height: 3rem;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--accent-line);
   border-radius: 50%;
-  background: var(--accent-soft);
+  background: var(--ink);
+  color: var(--bg-3);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--accent);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
 }
 
-.tMeta {
+.creditText {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem;
-  text-align: left;
+  gap: 0.15rem;
+  min-width: 0;
 }
 
-.tName {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
+.creditName {
+  font-size: 1.05rem;
+  font-weight: 700;
   color: var(--ink);
 }
 
-.tRole {
+.creditRole {
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.tag {
+  margin-left: auto;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--fs-label);
   text-transform: uppercase;
-  letter-spacing: var(--track-label);
-  color: var(--ink-faint);
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
-.foot {
-  margin-top: clamp(3rem, 8vh, 5rem);
+// Awards / publications ------------------------------------------------
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.card {
   display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: clamp(1.5rem, 2.4vw, 2.25rem);
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  border-radius: clamp(1rem, 1.6vw, 1.5rem);
+  transition:
+    border-color 0.4s ease,
+    transform 0.5s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--accent-line);
+    transform: translateY(-4px);
+  }
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.iconWrap {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
   justify-content: center;
-}
-
-.progress {
-  font-family: var(--font-mono);
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1;
+  border-radius: 50%;
+  background: var(--accent-soft);
   color: var(--accent);
-  font-variant-numeric: tabular-nums;
 }
 
-.progressTotal {
-  color: var(--ink-faint);
-  font-size: 0.55em;
+.kind {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+}
+
+.cardTitle {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.cardRole {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.cardText {
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.cardFoot {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quote {
+    max-width: none;
+  }
 }
 
 @media (max-width: 767px) {
-  // Mobile: header row (label + counter), a quote card, then a control
-  // bar (arrows) within thumb reach.
-  .testimonials {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "label progress"
-      "stage stage"
-      ". controls";
-    align-items: center;
-    column-gap: 1.25rem;
-    overflow-x: clip;
+  .tag {
+    margin-left: 0;
   }
 
-  .head {
-    display: contents;
-  }
-
-  .label {
-    grid-area: label;
-    gap: 0.75rem;
-  }
-
-  .label::before {
-    width: 1.5rem;
-  }
-
-  .foot {
-    grid-area: progress;
-    margin-top: 0;
-  }
-
-  .progress {
-    font-size: 0.85rem;
-    letter-spacing: 0.08em;
-  }
-
-  .progressTotal {
-    font-size: 1em;
-  }
-
-  .stage {
-    grid-area: stage;
-    margin-top: 1.75rem;
-    min-height: 0;
-    align-items: stretch;
-    align-content: stretch;
-  }
-
-  // Each slide is a card; the author block pins to the bottom so cards of
-  // different quote lengths share one clean height.
-  .layer {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 3.25rem 1.5rem 1.5rem;
-    text-align: left;
-    background: var(--bg-4);
-    border: 1px solid var(--line);
-    border-radius: 1.25rem;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset,
-      0 18px 40px -28px rgba(31, 30, 26, 0.35);
-    overflow: hidden;
-  }
-
-  // Accent quote mark as the card's anchor - a soft, fully rounded "66"
-  // drawn as an SVG mask (round bowls + round-capped tails, no sharp tips).
-  .layer::before {
-    $quote-mark: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 36'%3E%3Cg fill='black'%3E%3Ccircle cx='11' cy='25' r='9'/%3E%3Ccircle cx='35' cy='25' r='9'/%3E%3C/g%3E%3Cg fill='none' stroke='black' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M4.5 24C4.5 14 9 7 16 4.5'/%3E%3Cpath d='M28.5 24C28.5 14 33 7 40 4.5'/%3E%3C/g%3E%3C/svg%3E";
-
-    content: "";
-    position: absolute;
-    top: 1.35rem;
-    left: 1.5rem;
-    width: 2.25rem;
-    height: 1.7rem;
-    background: var(--accent);
-    -webkit-mask: url($quote-mark) no-repeat left top / contain;
-    mask: url($quote-mark) no-repeat left top / contain;
-    pointer-events: none;
-  }
-
-  .tQuote {
-    font-size: clamp(1.25rem, 5.4vw, 1.6rem);
-    font-weight: 500;
-    line-height: 1.3;
-    letter-spacing: -0.015em;
-    text-wrap: pretty;
-  }
-
-  .tAuthor {
-    margin-top: auto;
-    padding-top: 1.25rem;
-    border-top: 1px dashed var(--line-strong);
-    justify-content: flex-start;
-    align-items: center;
-    gap: 0.85rem;
-  }
-
-  .tQuote::before,
-  .tQuote::after {
-    content: none;
-  }
-
-  // Spacer above the author so short quotes never touch the divider.
-  .tQuote {
-    margin-bottom: 2rem;
-  }
-
-  .tAvatar {
-    width: 2.6rem;
-    height: 2.6rem;
-    font-size: 0.66rem;
-  }
-
-  .tMeta {
-    min-width: 0;
-    gap: 0.3rem;
-  }
-
-  .tName {
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
-  }
-
-  .tRole {
-    font-size: 0.6rem;
-    line-height: 1.55;
-    letter-spacing: 0.12em;
-  }
-
-  .controls {
-    grid-area: controls;
-    margin-top: 1.5rem;
-  }
-
-  .control {
-    width: 2.75rem;
-    height: 2.75rem;
-    background: var(--bg-4);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .control {
-    transition: none;
+  .mark {
+    right: 0.75rem;
+    font-size: 8rem;
   }
 }

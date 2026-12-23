@@ -1,184 +1,320 @@
+$card-radius: clamp(1rem, 1.6vw, 1.5rem);
+
 .experience {
-  background: var(--bg-2);
   padding-inline: var(--pad-x);
   padding-block: var(--section-space);
 }
 
 .head {
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  margin-bottom: clamp(3rem, 8vh, 6rem);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: clamp(2rem, 5vh, 3.5rem);
 }
 
 .label {
+  display: block;
+  margin-bottom: 1rem;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   text-transform: uppercase;
   letter-spacing: var(--track-label);
-  color: var(--ink-soft);
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.label::before {
-  content: "";
-  width: 2.5rem;
-  height: 1px;
-  background: var(--accent);
+  color: var(--accent);
 }
 
 .title {
-  font-size: var(--fs-xl);
-  font-weight: 500;
-  line-height: 0.92;
-  letter-spacing: var(--track-tight);
+  max-width: 14ch;
+  font-size: clamp(2.25rem, 5vw, 4.75rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.count {
+  flex-shrink: 0;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
 }
 
 .list {
   display: flex;
   flex-direction: column;
+  gap: 0.75rem;
 }
 
+// One role per row. The open row lifts to the off-white surface,
+// so it reads as "selected" without a heavy dark block.
 .item {
+  position: relative;
+  border-radius: $card-radius;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  overflow: hidden;
+  transition:
+    background-color 0.5s var(--ease-out),
+    border-color 0.5s var(--ease-out),
+    box-shadow 0.5s var(--ease-out);
+}
+
+.item.open {
+  background: var(--bg-3);
+  border-color: var(--line-strong);
+  box-shadow: 0 1.25rem 2.5rem -1.75rem rgba(31, 30, 26, 0.25);
+}
+
+.row {
+  width: 100%;
   display: grid;
-  grid-template-columns: clamp(8rem, 16vw, 13rem) 1fr;
-  gap: clamp(2rem, 5vw, 5rem);
-  padding-block: clamp(2.5rem, 6vh, 4.5rem);
-  border-top: 1px solid var(--line);
+  grid-template-columns: 3rem minmax(0, 1fr) auto 2.75rem;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 2rem);
+  padding: clamp(1.25rem, 2.4vw, 2rem) clamp(1.25rem, 2.6vw, 2.25rem);
+  text-align: left;
+  cursor: pointer;
 }
 
-.item:last-child {
-  border-bottom: 1px solid var(--line);
+.icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc($card-radius * 0.6);
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  transition:
+    background-color 0.5s var(--ease-out),
+    border-color 0.5s var(--ease-out),
+    color 0.5s var(--ease-out);
 }
 
-.period {
+.open .icon {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+.titles {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-}
-
-.periodText {
-  font-family: var(--font-mono);
-  font-size: clamp(1.25rem, 2vw, 1.75rem);
-  line-height: 1.1;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  transition: color 0.3s ease;
-}
-
-
-.main {
+  gap: 0.35rem;
   min-width: 0;
 }
 
-.roleRow {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.5rem;
-}
-
 .role {
-  font-size: clamp(1.75rem, 3.5vw, 3.25rem);
-  font-weight: 500;
-  line-height: 1;
+  font-size: clamp(1.25rem, 2.3vw, 2rem);
+  font-weight: 600;
+  line-height: 1.1;
   letter-spacing: -0.02em;
-  transition: color 0.3s ease, transform 0.5s var(--ease-out);
-  will-change: transform;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .item:hover .role {
-    color: var(--accent);
-    transform: translateX(0.5rem);
-  }
-
-  .item:hover .periodText {
-    color: var(--accent);
-  }
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .item:active .role {
-    color: var(--accent);
-  }
 }
 
 .company {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
-  color: var(--accent);
-}
-
-.dash {
-  color: var(--ink-faint);
-}
-
-.desc {
-  margin-top: 1.25rem;
-  max-width: 58ch;
+  font-size: var(--fs-sm);
   color: var(--ink-soft);
 }
 
-.achievements {
-  margin-top: 1.5rem;
+.period {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+
+.toggle {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  transition:
+    transform 0.5s var(--ease-out),
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease;
+}
+
+.open .toggle {
+  transform: rotate(45deg);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:not(.open) .row:hover .toggle {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .item:not(.open):hover {
+    background: color-mix(in srgb, var(--bg-2) 50%, var(--bg-3));
+  }
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: inherit;
+}
+
+@media (hover: none) {
+  .row:focus-visible {
+    outline: none;
+  }
+}
+
+// Expand/collapse via grid rows (0fr -> 1fr): no JS height measuring.
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s var(--ease-out);
+}
+
+.open .panel {
+  grid-template-rows: 1fr;
+}
+
+.panelInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panelBody {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  padding: 0 clamp(1.25rem, 2.6vw, 2.25rem) clamp(1.75rem, 3vw, 2.5rem);
+  padding-left: calc(clamp(1.25rem, 2.6vw, 2.25rem) + 3rem + clamp(0.75rem, 2vw, 2rem));
+  // Stop where the period label ends (row padding + toggle + gap), not under the toggle.
+  padding-right: calc(clamp(1.25rem, 2.6vw, 2.25rem) + 2.75rem + clamp(0.75rem, 2vw, 2rem));
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s var(--ease-out);
+}
+
+.open .panelBody {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.12s;
+}
+
+.summary {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  max-width: 58ch;
+  gap: 1.5rem;
 }
 
-.achievement {
-  position: relative;
-  padding-left: 1.75rem;
-  color: var(--ink);
-}
-
-.achievement::before {
-  content: "↳";
-  position: absolute;
-  left: 0;
-  color: var(--accent);
-  font-family: var(--font-mono);
+.desc {
+  line-height: 1.6;
+  color: var(--ink-soft);
 }
 
 .tech {
-  margin-top: 1.75rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.techItem {
+.chip {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: calc($card-radius * 0.5);
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  text-transform: uppercase;
-  letter-spacing: var(--track-label);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
   color: var(--ink-soft);
-  border: 1px solid var(--line);
-  padding: 0.4rem 0.7rem;
 }
 
-@media (max-width: 767px) {
-  .item {
+.achievements {
+  display: flex;
+  flex-direction: column;
+}
+
+.achievement {
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.achievement:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+@media (max-width: 899px) {
+  .panelBody {
     grid-template-columns: 1fr;
+    gap: 1.75rem;
+    padding-left: clamp(1.25rem, 2.6vw, 2.25rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .panelBody {
+    padding-right: clamp(1.25rem, 2.6vw, 2.25rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
     gap: 1.25rem;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) 2.5rem;
+    grid-template-areas:
+      "index toggle"
+      "titles toggle"
+      "period toggle";
+    row-gap: 0.4rem;
+  }
+
+  .icon {
+    grid-area: index;
+  }
+
+  .titles {
+    grid-area: titles;
+  }
+
+  .period {
+    grid-area: period;
+    white-space: normal;
+  }
+
+  .toggle {
+    grid-area: toggle;
+    align-self: start;
+    width: 2.5rem;
+    height: 2.5rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .role,
-  .periodText {
+  .item,
+  .panel,
+  .panelBody,
+  .toggle {
     transition: none;
-  }
-
-  .item:active .role {
-    transform: none;
   }
 }
