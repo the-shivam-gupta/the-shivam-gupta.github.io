@@ -8,26 +8,22 @@
   align-items: center;
   justify-content: center;
   padding: clamp(1rem, 3vw, 2.5rem);
+  // Opening and closing are animated by paperCrumple.ts, which keeps
+  // the overlay visible until the paper is back on the CTA.
   visibility: hidden;
-  // No pointer-events:none here - during the fade-out the overlay keeps
-  // absorbing stray taps; visibility:hidden ends interaction afterwards.
-  transition: visibility 0s linear 0.4s;
 }
 
 .root.open {
   visibility: visible;
   pointer-events: auto;
-  transition: visibility 0s;
 }
 
 .backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(31, 30, 26, 0.32);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  // A plain dim: animating a full-screen blur drops frames.
+  background: rgba(31, 30, 26, 0.38);
   opacity: 0;
-  transition: opacity 0.35s ease;
 }
 
 .open .backdrop {
@@ -45,14 +41,30 @@
   border-radius: 1.5rem;
   box-shadow: 0 40px 90px -40px rgba(31, 30, 26, 0.45);
   overflow: hidden;
-  opacity: 0;
-  transform: translateY(16px) scale(0.985);
-  transition: opacity 0.35s ease, transform 0.5s var(--ease-out);
 }
 
-.open .dialog {
-  opacity: 1;
-  transform: none;
+// ---- Crumpled paper (built by paperCrumple.ts while opening / closing) ----
+.paper,
+.paperShadow {
+  position: absolute;
+  pointer-events: none;
+}
+
+.paper {
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+}
+
+.paperShadow {
+  top: 0;
+  left: 0;
+  z-index: 1;
+  margin: -3rem 0 0 -9rem;
+  opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(31, 30, 26, 0.45), transparent);
 }
 
 // ---- Close ----
@@ -236,7 +248,6 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    transform: translateY(24px);
   }
 
   // Stays reachable while scrolling.
@@ -309,8 +320,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .backdrop,
-  .dialog,
   .close,
   .close::before,
   .close svg {

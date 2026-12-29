@@ -66,6 +66,20 @@ html.lenis body {
   scroll-behavior: auto !important;
 }
 
+// Keep the scrollbar's space when a pop-up locks scrolling, so the page
+// doesn't jump sideways.
+@media (pointer: fine) {
+  html {
+    scrollbar-gutter: stable;
+    transition: background-color 0.35s ease;
+  }
+
+  // The backdrop can't cover that strip, so tint it to match.
+  html.booking-dim {
+    background: color-mix(in srgb, rgb(31, 30, 26) 38%, var(--bg));
+  }
+}
+
 body {
   background: var(--bg);
   color: var(--ink);

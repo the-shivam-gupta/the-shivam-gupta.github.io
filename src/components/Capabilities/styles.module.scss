@@ -198,27 +198,12 @@
   display: inline-block;
 }
 
-.readMoreArrow {
-  transition: transform 0.35s var(--ease-out);
-}
-
 .readMore:hover,
 .readMore:focus-visible,
 .readMoreOpen {
   color: var(--accent);
   background: var(--accent-soft);
   border-color: var(--accent-line);
-}
-
-.readMore:hover .readMoreArrow,
-.readMore:focus-visible .readMoreArrow {
-  transform: rotate(90deg);
-}
-
-.readMoreOpen .readMoreArrow,
-.readMoreOpen:hover .readMoreArrow,
-.readMoreOpen:focus-visible .readMoreArrow {
-  transform: rotate(45deg);
 }
 
 .readMore:focus-visible {

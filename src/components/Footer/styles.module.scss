@@ -107,17 +107,14 @@
   }
 }
 
-// Indexed links (00 Home, 01 About...) - same idea as the menu.
 .nav {
   display: flex;
   flex-direction: column;
-  counter-reset: footer-link -1;
 }
 
 .navLink {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.75rem;
   padding-block: 0.55rem;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
@@ -125,19 +122,8 @@
   letter-spacing: var(--track-label);
   color: var(--ink-soft);
   text-align: left;
-  counter-increment: footer-link;
   transition: color 0.3s ease, transform 0.4s var(--ease-out);
 }
-
-.navLink::before {
-  content: counter(footer-link, decimal-leading-zero);
-  font-size: 0.6rem;
-  color: var(--accent);
-}
-
-
-
-
 
 
 @media (hover: hover) and (pointer: fine) {
@@ -232,7 +218,7 @@
 
 
 @media (max-width: 767px) {
-  // ---- Mobile: brand -> 2-col indexed links -> compact bottom row ----
+  // ---- Mobile: brand -> 2-col links -> compact bottom row ----
   .colLabel,
   .wordmark {
     display: none;
@@ -287,7 +273,7 @@
     color: var(--ink-soft);
   }
 
-  // Links: two columns between hairlines, each with a small index.
+  // Links: two columns between hairlines.
   .nav {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -300,7 +286,6 @@
   .navLink {
     display: flex;
     align-items: baseline;
-    gap: 0.6rem;
     padding-block: 0.85rem;
     color: var(--ink);
   }

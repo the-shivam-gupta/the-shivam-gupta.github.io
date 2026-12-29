@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Clock, Video, X } from "lucide-react";
 import { setScrollLocked } from "@/lib/lenis-instance";
 import { site } from "@/data/site";
+import { prefersReducedMotion } from "@/animations/reducedMotion";
 import { cx } from "@/lib/utils";
 import { BookingFlow } from "./BookingFlow";
+import { createCrumple, type Crumple } from "./paperCrumple";
 import styles from "./BookingModal.module.scss";
 
 // Booking pop-up: editorial intro panel + a custom calendar (BookingFlow)
@@ -25,22 +27,70 @@ export function BookingButton({ className, ariaLabel, children }: BookingButtonP
   const triggerRef = useRef<HTMLAnchorElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const paperRef = useRef<Crumple | null>(null); // only while animating
 
   const close = useCallback((e?: { preventDefault(): void; stopPropagation(): void }) => {
     // Swallow the tap so it can't fall through to the header's hamburger,
     // which sits right under the close button on mobile.
     e?.preventDefault();
     e?.stopPropagation();
+    if (paperRef.current) return; // let the paper finish first
     setOpen(false);
     triggerRef.current?.focus({ preventScroll: true });
   }, []);
+
+  // Crumple from the CTA into the pop-up on open, and back again on close.
+  // Set up before paint, so the pop-up never flashes in its final state.
+  const wasOpen = useRef(false);
+  useLayoutEffect(() => {
+    if (open === wasOpen.current) return;
+    wasOpen.current = open;
+
+    const root = rootRef.current;
+    const backdrop = backdropRef.current;
+    const dialog = dialogRef.current;
+    const trigger = triggerRef.current;
+    if (!root || !backdrop || !dialog || !trigger || prefersReducedMotion()) return;
+
+    const paper = createCrumple({ root, backdrop, dialog, trigger });
+    if (!paper) return;
+    paperRef.current = paper;
+    const finish = () => {
+      paper.destroy();
+      paperRef.current = null;
+      // The real CTA stays blank while its sheet is the open pop-up.
+      if (open) trigger.style.opacity = "0";
+    };
+    paper.timeline.eventCallback("onComplete", finish);
+    paper.timeline.eventCallback("onReverseComplete", finish);
+    // Closing runs the very same timeline backwards.
+    if (!open) paper.timeline.progress(1, true);
+    paper.ready.then(
+      () => {
+        if (paperRef.current !== paper) return;
+        if (open) paper.timeline.play();
+        else paper.timeline.reverse();
+      },
+      finish, // couldn't paint: just show the end state
+    );
+  }, [open]);
+
+  useEffect(
+    () => () => {
+      paperRef.current?.destroy();
+      paperRef.current = null;
+    },
+    [],
+  );
 
   // Open: lock page scroll, focus close, Esc + focus trap.
   useEffect(() => {
     if (!open) return;
     setScrollLocked(true);
     const html = document.documentElement;
-    html.classList.add("booking-open");
+    html.classList.add("booking-open", "booking-dim");
     closeRef.current?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
@@ -69,8 +119,9 @@ export function BookingButton({ className, ariaLabel, children }: BookingButtonP
     return () => {
       window.removeEventListener("keydown", onKey);
       setScrollLocked(false);
-      // Bring the header back only after the pop-up has faded out.
-      window.setTimeout(() => html.classList.remove("booking-open"), 450);
+      html.classList.remove("booking-dim");
+      // Make the header tappable again only after the paper is back in place.
+      window.setTimeout(() => html.classList.remove("booking-open"), 2600);
     };
   }, [open, close]);
 
@@ -100,8 +151,11 @@ export function BookingButton({ className, ariaLabel, children }: BookingButtonP
 
       {mounted &&
         createPortal(
-          <div className={cx(styles.root, open && styles.open)} aria-hidden={!open}>
-            <div className={styles.backdrop} onClick={close} />
+          <div
+            ref={rootRef}
+            className={cx(styles.root, open && styles.open)}
+            aria-hidden={!open}>
+            <div ref={backdropRef} className={styles.backdrop} onClick={close} />
 
             <div
               ref={dialogRef}
@@ -125,7 +179,7 @@ export function BookingButton({ className, ariaLabel, children }: BookingButtonP
               <aside className={styles.intro}>
                 <span className={styles.label}>Book a call</span>
                 <h2 id="booking-title" className={styles.title}>
-                  Have something
+                  Have something{" "}
                   <br />
                   in mind?
                 </h2>

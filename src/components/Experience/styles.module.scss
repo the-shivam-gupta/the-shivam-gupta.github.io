@@ -6,10 +6,6 @@ $card-radius: clamp(1rem, 1.6vw, 1.5rem);
 }
 
 .head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2rem;
   margin-bottom: clamp(2rem, 5vh, 3.5rem);
 }
 
@@ -31,25 +27,13 @@ $card-radius: clamp(1rem, 1.6vw, 1.5rem);
   letter-spacing: -0.035em;
 }
 
-.count {
-  flex-shrink: 0;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--ink-soft);
-}
-
 .list {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-// One role per row. The open row lifts to the off-white surface,
+// One role per row. The open row lifts to a slightly lighter surface,
 // so it reads as "selected" without a heavy dark block.
 .item {
   position: relative;
@@ -65,7 +49,7 @@ $card-radius: clamp(1rem, 1.6vw, 1.5rem);
 }
 
 .item.open {
-  background: var(--bg-3);
+  background: color-mix(in srgb, var(--bg-2) 50%, var(--bg-3));
   border-color: var(--line-strong);
   box-shadow: 0 1.25rem 2.5rem -1.75rem rgba(31, 30, 26, 0.25);
 }
@@ -274,12 +258,6 @@ $card-radius: clamp(1rem, 1.6vw, 1.5rem);
 }
 
 @media (max-width: 639px) {
-  .head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
-  }
-
   .row {
     grid-template-columns: minmax(0, 1fr) 2.5rem;
     grid-template-areas:

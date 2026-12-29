@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileDown, Mail, MapPin } from "lucide-react";
+import { Download, Mail, MapPin } from "lucide-react";
 import { gsap } from "@/animations/register";
 import { scrollToTarget, setScrollLocked } from "@/lib/lenis-instance";
 import { useLoader } from "@/lib/loader-context";
 import { site } from "@/data/site";
-import { cx, formatNumber } from "@/lib/utils";
+import { cx } from "@/lib/utils";
 import styles from "./styles.module.scss";
 
 // Served from public/Shivam_Gupta_Resume.pdf.
@@ -202,7 +202,7 @@ export function Navigation() {
         </button>
 
         <nav className={styles.desktopNav} aria-label="Primary">
-          {site.nav.map((item, i) => (
+          {site.nav.map((item) => (
             <button
               key={item.href}
               type="button"
@@ -210,9 +210,6 @@ export function Navigation() {
               onClick={() => handleAnchor(item.href)}
               aria-current={activeHref === item.href ? "true" : undefined}
             >
-              <span className={styles.linkIndex}>
-                {formatNumber(i + 1)}
-              </span>
               {item.label}
             </button>
           ))}
@@ -231,7 +228,7 @@ export function Navigation() {
             aria-label="Download Resume (PDF)"
             data-tooltip="Download Resume"
           >
-            <FileDown size={20} strokeWidth={1.25} aria-hidden="true" />
+            <Download size={18} strokeWidth={1.75} aria-hidden="true" />
             <span className={styles.resumeLabel} aria-hidden="true">
               Resume
             </span>
@@ -272,10 +269,9 @@ export function Navigation() {
             onClick={() => handleAnchor("#top")}
             aria-current={activeHref === "" ? "true" : undefined}
           >
-            <span className={styles.linkIndex}>00</span>
             Home
           </button>
-          {site.nav.map((item, i) => (
+          {site.nav.map((item) => (
             <button
               key={item.href}
               type="button"
@@ -284,9 +280,6 @@ export function Navigation() {
               onClick={() => handleAnchor(item.href)}
               aria-current={activeHref === item.href ? "true" : undefined}
             >
-              <span className={styles.linkIndex}>
-                {formatNumber(i + 1)}
-              </span>
               {item.label}
             </button>
           ))}

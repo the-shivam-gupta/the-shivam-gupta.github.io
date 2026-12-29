@@ -18,13 +18,8 @@ export function Experience() {
   return (
     <section id="experience" className={styles.experience}>
       <header className={styles.head} data-reveal>
-        <div>
-          <span className={styles.label}>Experience</span>
-          <h2 className={styles.title}>Where I&rsquo;ve worked &amp; grown</h2>
-        </div>
-        <span className={styles.count}>
-          {String(experience.length).padStart(2, "0")} chapters
-        </span>
+        <span className={styles.label}>Experience</span>
+        <h2 className={styles.title}>Where I&rsquo;ve worked &amp; grown</h2>
       </header>
 
       <ul className={styles.list}>

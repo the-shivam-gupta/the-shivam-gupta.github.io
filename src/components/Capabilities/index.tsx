@@ -400,13 +400,12 @@ export function Capabilities() {
                             {isOpen ? "Close" : "Read more"}
                           </span>
                           {/* "+" = expands in place (pop-up), not a new page.
-                              Rotates into a "x" while the pop-up is open. */}
-                          <Plus
-                            className={styles.readMoreArrow}
-                            size={14}
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
+                              Swaps to "x" while the pop-up is open. */}
+                          {isOpen ? (
+                            <X size={14} strokeWidth={1.75} aria-hidden="true" />
+                          ) : (
+                            <Plus size={14} strokeWidth={1.75} aria-hidden="true" />
+                          )}
                         </button>
                       </div>
                     </div>

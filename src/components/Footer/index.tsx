@@ -11,6 +11,7 @@ const STACK = [
   { name: "Next.js", role: "Framework" },
   { name: "GSAP", role: "Animation" },
   { name: "Lenis", role: "Smooth scroll" },
+  { name: "WebGL", role: "3D graphics" },
 ];
 
 export function Footer() {
